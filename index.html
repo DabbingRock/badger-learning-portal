@@ -57,7 +57,6 @@
         .why-btn:hover {
             background-color: #d6f0ff;
         }
-        /* Hidden details box that toggles open like the real Linewize button */
         .details {
             display: none;
             background: #f8fafc;
@@ -73,61 +72,98 @@
         .details.open {
             display: block;
         }
-        .review-link {
+        .bypass-trigger {
             display: inline-block;
             margin-top: 10px;
             color: #006699;
             text-decoration: none;
             font-weight: 500;
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
         }
-        .review-link:hover {
+        .bypass-trigger:hover {
             text-decoration: underline;
+        }
+        .bypass-form {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .bypass-form.open {
+            display: flex;
+            gap: 8px;
+        }
+        .bypass-input {
+            flex: 1;
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+        }
+        .bypass-input:focus {
+            border-color: #006699;
+        }
+        .bypass-submit {
+            background-color: #006699;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .bypass-submit:hover {
+            background-color: #00527a;
+        }
+        .error-msg {
+            color: #b91c1c;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <!-- Custom SVG matching the Linewize monitor & red block icon -->
     <div class="illustration">
         <svg width="170" height="135" viewBox="0 0 170 135" fill="none" xmlns="http://w3.org">
-            <!-- Soft background blobs -->
             <ellipse cx="62" cy="60" rx="34" ry="30" fill="#F3F5F8"/>
             <ellipse cx="112" cy="65" rx="32" ry="26" fill="#F3F5F8"/>
             
-            <!-- Plus signs & dots -->
             <path d="M35 28V34M32 31H38" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
             <path d="M138 22V28M135 25H141" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
             <circle cx="146" cy="40" r="2" fill="#CBD5E1"/>
             <circle cx="30" cy="84" r="2" fill="#CBD5E1"/>
             <circle cx="145" cy="118" r="1.8" fill="#94A3B8"/>
 
-            <!-- Monitor outer frame -->
             <rect x="44" y="34" width="82" height="62" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5"/>
             <rect x="49" y="39" width="72" height="46" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
             
-            <!-- Monitor stand & base -->
             <path d="M77 96L74 111H96L93 96" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5" stroke-linejoin="round"/>
             <rect x="66" y="111" width="38" height="6" rx="3" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>
             
-            <!-- Ground line -->
             <line x1="34" y1="118" x2="136" y2="118" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
 
-            <!-- Pop-out browser webpage card -->
             <rect x="57" y="23" width="56" height="67" rx="4" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>
             <line x1="57" y1="33" x2="113" y2="33" stroke="#94A3B8" stroke-width="1.8"/>
             <circle cx="63" cy="28" r="1.5" fill="#94A3B8"/>
             <circle cx="68" cy="28" r="1.5" fill="#94A3B8"/>
             <circle cx="73" cy="28" r="1.5" fill="#94A3B8"/>
 
-            <!-- Webpage placeholder lines -->
             <rect x="65" y="40" width="40" height="4" rx="2" fill="#E2E8F0"/>
             <rect x="65" y="48" width="40" height="4" rx="2" fill="#E2E8F0"/>
             <rect x="65" y="56" width="40" height="4" rx="2" fill="#E2E8F0"/>
             <rect x="65" y="64" width="32" height="4" rx="2" fill="#E2E8F0"/>
             <rect x="65" y="72" width="26" height="4" rx="2" fill="#E2E8F0"/>
 
-            <!-- Red prohibition badge -->
             <circle cx="115" cy="88" r="19" fill="#FFFFFF"/>
             <circle cx="115" cy="88" r="15" fill="#FFFFFF" stroke="#B91C1C" stroke-width="4.5"/>
             <line x1="104.5" y1="77.5" x2="125.5" y2="98.5" stroke="#B91C1C" stroke-width="4.5" stroke-linecap="round"/>
@@ -143,16 +179,50 @@
         <strong>Reason:</strong> Restricted Category<br>
         <strong>Rule:</strong> Default Student Policy<br>
         <strong>Filtered by:</strong> Linewize<br>
-        <a href="main.html" class="review-link">Request Review &rarr;</a>
+        
+        <button class="bypass-trigger" onclick="toggleBypass()">Bypass Code &rarr;</button>
+        
+        <div class="bypass-form" id="bypass-form">
+            <input type="password" id="code-input" class="bypass-input" placeholder="Enter bypass code..." onkeypress="handleEnter(event)">
+            <button class="bypass-submit" onclick="checkCode()">Submit</button>
+        </div>
+        <div class="error-msg" id="error-msg">Invalid bypass code.</div>
     </div>
 </div>
 
 <script>
-    // Dynamically inserts your GitHub Pages domain
+    // Set your desired bypass code here
+    const SECRET_CODE = "ihop";
+
     document.getElementById("current-url").textContent = window.location.hostname || "example.com";
 
     function toggleDetails() {
         document.getElementById("details-box").classList.toggle("open");
+    }
+
+    function toggleBypass() {
+        const form = document.getElementById("bypass-form");
+        form.classList.toggle("open");
+        if (form.classList.contains("open")) {
+            document.getElementById("code-input").focus();
+        }
+    }
+
+    function handleEnter(event) {
+        if (event.key === "Enter") {
+            checkCode();
+        }
+    }
+
+    function checkCode() {
+        const input = document.getElementById("code-input").value;
+        const errorMsg = document.getElementById("error-msg");
+
+        if (input === SECRET_CODE) {
+            window.location.href = "main.html";
+        } else {
+            errorMsg.style.display = "block";
+        }
     }
 </script>
 
